@@ -1,0 +1,60 @@
+{# expects variable `p` #}
+
+{% if p.is_active %}
+<div class="relative w-[90%] sm:w-70 bg-[#F4E1D2] rounded-[40px] overflow-hidden pb-3 transition hover:scale-105 hover:shadow-lg">
+
+  {# ---- IMAGE ---- #}
+  {% set img = p.image if p.image else 'assets/img/placeholder.png' %}
+  {% if img.startswith('/') %}{% set img = img[1:] %}{% endif %}
+  {% if img.startswith('static/') %}{% set img = img[7:] %}{% endif %}
+  {% if img.startswith('assets/') and not img.startswith('assets/img/') %}{% set img = 'uploads/' ~ img[7:] %}{% endif %}
+
+  <div class="relative h-65 overflow-hidden rounded-b-[40px]">
+    <img src="/static/{{ img }}"
+         alt="{{ p.name }}"
+         class="w-full h-full object-cover transition-transform duration-300 hover:scale-110">
+
+    <div class="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 hover:opacity-100 transition">
+      <a href="{{ url_for('product_detail', product_id=p.id) }}"
+         class="bg-white px-6 py-2 rounded-full font-semibold text-[rgb(98,60,13)]">
+        View Product
+      </a>
+    </div>
+  </div>
+
+  {# ---- DISCOUNT ---- #}
+  {% if p.old_price and p.old_price > p.price %}
+    {% set percent = ((p.old_price - p.price) * 100 / p.old_price)|int %}
+    <span class="absolute top-3 left-3 bg-[rgb(98,60,13)] text-white text-xs px-3 py-1 rounded-full">
+      {{ percent }}% OFF
+    </span>
+  {% endif %}
+
+  {# ---- LOW STOCK ---- #}
+  {% if p.stock <= 5 %}
+    <span class="absolute top-3 right-3 bg-red-600 text-white text-xs px-3 py-1 rounded-full">
+      Low Stock
+    </span>
+  {% endif %}
+
+  <div class="p-4 text-center space-y-2">
+    <a href="{{ url_for('product_detail', product_id=p.id) }}">
+      <p class="font-bold text-[rgb(98,60,13)]">{{ p.name }}</p>
+    </a>
+
+    <div class="flex justify-center gap-3">
+      <span class="font-bold">Rs {{ p.price }}</span>
+      {% if p.old_price %}
+        <span class="line-through text-sm">Rs {{ p.old_price }}</span>
+      {% endif %}
+    </div>
+
+    <button
+      class="add-to-cart-btn w-full bg-[rgb(98,60,13)] text-white py-2 rounded-full font-semibold hover:bg-[#7a4c1a] transition"
+      data-id="{{ p.id }}"
+      type="button">
+      Add to Cart
+    </button>
+  </div>
+</div>
+{% endif %}

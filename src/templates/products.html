@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products</title>
+  <!-- Local CSS -->
+  <link rel="stylesheet" href="/dist/output.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+</head>
+<body class="bg-[#fff9f6] font-[Poppins] text-[rgb(98,60,13)]">
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="px-4 pt-4 space-y-2 max-w-3xl mx-auto">
+  {% for category, message in messages %}
+  <div class="rounded-lg px-4 py-3 text-sm font-semibold shadow-md {% if category == 'error' %}bg-red-100 text-red-700 border border-red-300{% elif category == 'success' %}bg-green-100 text-green-700 border border-green-300{% else %}bg-blue-100 text-blue-700 border border-blue-300{% endif %}">
+    {{ message }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<!-- ANNOUNCEMENT BAR -->
+<div class="w-full text-center text-[11px] md:text-sm font-semibold">
+  <div class="bg-[#F4E1D2] text-[rgb(98,60,13)] py-2">
+    From Our Hearts to Your Home, Artistry Defined!
+  </div>
+  <div class="bg-[#ff8aa0] text-white py-2">
+    Normal processing time 15–18 days | Floral work delivery time 25–30 days
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="bg-[#F4E1D2]">
+  <div class="max-w-347.75 mx-auto px-4">
+    <div class="flex items-center justify-between h-25">
+      <img src="/static/assets/img/logo-custom-made-2-min.png" class="w-37.5 h-19.75" alt="Logo" />
+      <div class="md:hidden text-2xl hamburger"><i class="fas fa-bars"></i></div>
+      <nav class="hidden md:block flex-1">
+        <ul class="flex justify-around gap-2 items-center">
+          <li><a href="{{ url_for('index') }}" class="font-medium hover:underline transition px-4 py-2 rounded hover:bg-[#e8d5c5]">Home</a></li>
+          <li><a href="{{ url_for('index') }}#sec-6" class="font-medium hover:underline transition px-4 py-2 rounded hover:bg-[#e8d5c5]">About Us</a></li>
+          <li><a href="{{ url_for('products') }}" class="font-medium hover:underline transition px-4 py-2 rounded hover:bg-[#e8d5c5]">Products</a></li>
+          <li><a href="{{ url_for('index') }}#sec-7" class="font-medium hover:underline transition px-4 py-2 rounded hover:bg-[#e8d5c5]">Contact Us</a></li>
+          <li class="ml-4">
+            <a href="/cart" class="relative hover:underline transition p-2 hover:bg-[#e8d5c5] rounded-full">
+              <i class="fa fa-shopping-cart text-xl"></i>
+              <span class="cart-count absolute -top-1 -right-1 bg-[rgb(98,60,13)] text-white text-xs w-5 h-5 flex items-center justify-center rounded-full">0</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<!-- PAGE TITLE -->
+<div class="flex flex-col items-center py-16 text-center">
+  <span class="font-['Gilda_Display'] text-2xl sm:text-3xl mb-2">Our Exclusive Collection</span>
+  <h1 class="font-['Style_Script'] text-[36px] sm:text-[47px] text-[rgb(98,60,13)] tracking-[4px]">Handcrafted Products</h1>
+</div>
+
+<!-- STICKY SCROLLABLE CATEGORY NAV -->
+<div class="sticky top-0 bg-[#F4E1D2] z-50 shadow-md py-3 flex items-center">
+  <button id="scroll-left" class="px-3 text-[rgb(98,60,13)] text-xl hidden md:block">&#8249;</button>
+  <div id="category-container" class="flex gap-4 overflow-x-auto scrollbar-hide flex-1 px-2">
+    <button class="category-btn px-4 py-2 rounded-xl bg-[rgb(98,60,13)] text-white font-semibold" data-target="">All</button>
+    {% for category in grouped_products.keys() %}
+    <button class="category-btn px-4 py-2 rounded-xl bg-[#e8d5c5] text-[rgb(98,60,13)] font-semibold" data-target="category-{{ category|replace(' ', '_') }}">
+      {{ category.replace('_', ' ') }}
+    </button>
+    {% endfor %}
+  </div>
+  <button id="scroll-right" class="px-3 text-[rgb(98,60,13)] text-xl hidden md:block">&#8250;</button>
+</div>
+
+<!-- CATEGORY SECTIONS -->
+<div class="max-w-350 mx-auto px-4 flex flex-col gap-16 mt-8">
+  {% for category, items in grouped_products.items() %}
+    <section id="category-{{ category|replace(' ', '_') }}">
+      <h2 class="text-2xl font-bold mb-6 capitalize">{{ category.replace('_', ' ') }}</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+        {% for p in items %}
+        <div class="relative w-full h-auto bg-[#F4E1D2] rounded-[40px] overflow-hidden pb-2 transform transition duration-300 ease-in-out hover:scale-105 hover:shadow-[0_10px_20px_rgba(0,0,0,0.2)]">
+          {% set img = p.image if p.image else 'assets/img/placeholder.png' %}
+          {% if img.startswith('/') %}{% set img = img[1:] %}{% endif %}
+          {% if img.startswith('static/') %}{% set img = img[7:] %}{% endif %}
+          {% if img.startswith('assets/') and not img.startswith('assets/img/') %}{% set img = 'uploads/' ~ img[7:] %}{% endif %}
+          <div class="relative w-full h-62.5 overflow-hidden rounded-t-[40px]">
+            <img src="/static/{{ img }}" 
+                 alt="{{ p.name }}" 
+                 class="w-full h-full object-cover transition-transform duration-300 ease-in-out hover:scale-110" />
+            <div class="absolute inset-0 bg-black/70 flex justify-center items-center opacity-0 hover:opacity-100 transition-opacity duration-300">
+              <a href="{{ url_for('product_detail', product_id=p.id) }}" 
+                 class="text-white text-lg font-bold px-6 py-2 border-2 border-white rounded-full hover:bg-white hover:text-[rgb(98,60,13)] transition">
+                View Product
+              </a>
+            </div>
+          </div>
+          <div class="p-4 text-center">
+            <a href="{{ url_for('product_detail', product_id=p.id) }}" class="block">
+              <p class="text-lg font-bold text-[rgb(98,60,13)] mb-2 hover:underline">{{ p.name }}</p>
+            </a>
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-2 sm:gap-4 mt-2">
+              <span class="text-2xl font-bold font-['Gilda_Display'] text-[rgb(98,60,13)]">Rs {{ "%.2f"|format(p.price) }}</span>
+              {% if p.old_price %}
+              <span class="text-base line-through font-['Gilda_Display'] text-[#888]">Rs {{ "%.2f"|format(p.old_price) }}</span>
+              {% endif %}
+            </div>
+            <div class="mt-4">
+              <button 
+                 class="add-to-cart-btn w-full bg-[rgb(98,60,13)] hover:bg-[#7a4c1a] text-white font-medium py-2 px-6 rounded-full transition transform hover:scale-105"
+                 data-id="{{ p.id }}">
+                Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+</div>
+
+<!-- FOOTER -->
+<footer class="bg-[#6b3f0b] py-6">
+  <div class="max-w-347.75 mx-auto px-4">
+    <div class="bg-[#fff9f4] rounded-[40px] px-6 md:px-16 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 text-[#6b3f0b]">
+        <div class="text-center md:text-left space-y-4">
+          <h3 class="font-['Gilda_Display'] text-xl">Craft360</h3>
+          <p class="text-sm leading-relaxed max-w-md mx-auto md:mx-0">specializing in unique and beautiful gifts for couples, including rings, bracelets, and custom pieces. Each item is crafted with care, blending creativity and quality to make timeless keepsakes.</p>
+        </div>
+        <div class="text-center space-y-4">
+          <h4 class="font-['Gilda_Display'] text-lg">Contact Us</h4>
+          <p class="text-sm">Email: support@example.com</p>
+          <p class="text-sm">Phone: +123 456 7890</p>
+        </div>
+        <div class="text-center md:text-right space-y-4">
+          <h4 class="font-['Gilda_Display'] text-lg">Follow Us</h4>
+          <div class="flex justify-center md:justify-end gap-5 text-xl">
+            <a href="#" class="relative inline-block hover:scale-110 transition"><i class="fab fa-facebook"></i></a>
+            <a href="#" class="relative inline-block hover:scale-110 transition"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="relative inline-block hover:scale-110 transition"><i class="fab fa-linkedin"></i></a>
+            <a href="https://wa.me/923001234567" target="_blank" class="relative inline-block hover:scale-110 transition text-green-600"><i class="fab fa-whatsapp"></i></a>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4 pt-3 border-t border-[#6b3f0b]/10 text-center text-[11px] md:text-xs text-[#6b3f0b]/80">
+        © 2025 Craft360. All Rights Reserved.
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- SCRIPT -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  /* ================= ADD TO CART ================= */
+  const addToCartButtons = document.querySelectorAll('.add-to-cart-btn');
+  addToCartButtons.forEach(button => {
+      button.addEventListener('click', function (e) {
+          e.preventDefault();
+          const productId = this.dataset.id;
+          if(!productId) { alert('Product ID missing'); return; }
+
+          // Navigate to add-to-cart route which will redirect to cart page
+          window.location.href = `/add-to-cart/${productId}`;
+      });
+  });
+  
+  // Also handle link-based add to cart
+  const addToCartLinks = document.querySelectorAll('a[href*="/add-to-cart/"]');
+  addToCartLinks.forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      const href = this.getAttribute('href');
+      fetch(href)
+        .then(res => {
+          if(res.redirected) {
+            window.location.href = res.url;
+          } else {
+            window.location.href = href;
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          window.location.href = href;
+        });
+    });
+  });
+
+  /* ================= CART COUNT ================= */
+  function updateCartCount() {
+      fetch('/get-cart-count')
+          .then(res => res.json())
+          .then(data => {
+              const cartCountEl = document.querySelector('.cart-count');
+              if(cartCountEl) cartCountEl.textContent = data.count;
+          })
+          .catch(err => console.error(err));
+  }
+  updateCartCount();
+
+  /* ================= SCROLLABLE CATEGORY NAV ================= */
+  const container = document.getElementById('category-container');
+  const scrollLeftBtn = document.getElementById('scroll-left');
+  const scrollRightBtn = document.getElementById('scroll-right');
+
+  scrollLeftBtn.addEventListener('click', () => container.scrollBy({ left: -150, behavior: 'smooth' }));
+  scrollRightBtn.addEventListener('click', () => container.scrollBy({ left: 150, behavior: 'smooth' }));
+
+  function toggleArrows() {
+      if(container.scrollWidth > container.clientWidth){ scrollLeftBtn.style.display = 'block'; scrollRightBtn.style.display = 'block'; }
+      else{ scrollLeftBtn.style.display = 'none'; scrollRightBtn.style.display = 'none'; }
+  }
+  toggleArrows();
+  window.addEventListener('resize', toggleArrows);
+
+  const categoryButtons = container.querySelectorAll('.category-btn');
+  const sections = document.querySelectorAll('section[id^="category-"]');
+
+  categoryButtons.forEach(btn => {
+      btn.addEventListener('click', function(){
+          const targetId = this.dataset.target;
+          if(targetId){
+              const targetSection = document.getElementById(targetId);
+              if(targetSection) window.scrollTo({ top: targetSection.offsetTop - 120, behavior: 'smooth' });
+          } else window.scrollTo({ top: 0, behavior: 'smooth' });
+
+          categoryButtons.forEach(b => b.classList.remove('bg-[rgb(98,60,13)]','text-white'));
+          this.classList.add('bg-[rgb(98,60,13)]','text-white');
+      });
+  });
+
+  window.addEventListener('scroll', function(){
+      let scrollPos = window.scrollY + 150;
+      sections.forEach(sec => {
+          if(scrollPos >= sec.offsetTop && scrollPos < sec.offsetTop + sec.offsetHeight){
+              const id = sec.getAttribute('id');
+              categoryButtons.forEach(btn => { btn.classList.remove('bg-[rgb(98,60,13)]','text-white'); if(btn.dataset.target === id) btn.classList.add('bg-[rgb(98,60,13)]','text-white'); });
+          }
+      });
+  });
+
+});
+</script>
+
+</body>
+</html>

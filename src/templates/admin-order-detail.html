@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Details</title>
+  <link rel="stylesheet" href="/dist/output.css" />
+</head>
+<body class="font-[Poppins] text-[#333] bg-gradient-to-br from-[#f5f1ed] to-[#efe8e0] min-h-screen">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="px-4 pt-4 space-y-2 max-w-3xl mx-auto">
+    {% for category, message in messages %}
+    <div class="rounded-lg px-4 py-3 text-sm font-semibold shadow-md {% if category == 'error' %}bg-red-100 text-red-700 border border-red-300{% elif category == 'success' %}bg-green-100 text-green-700 border border-green-300{% else %}bg-blue-100 text-blue-700 border border-blue-300{% endif %}">
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <!-- HEADER -->
+  <header class="bg-white border-b border-gray-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="{{ url_for('admin_dashboard') }}" class="flex items-center gap-2 text-[#623c0d] hover:text-[#8b5a2b]">
+        <i class="fas fa-arrow-left"></i>
+        <span>Back to Dashboard</span>
+      </a>
+      <h1 class="text-2xl font-bold font-['Playfair_Display'] text-[#623c0d]">Order #{{ order.order_id }}</h1>
+      <div class="text-sm text-gray-600">{{ order.created_at.strftime('%d %b %Y, %H:%M') }}</div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <div class="max-w-6xl mx-auto px-4 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      
+      <!-- ORDER DETAILS (LEFT SIDE) -->
+      <div class="lg:col-span-2 space-y-6">
+        
+        <!-- CUSTOMER INFORMATION -->
+        <div class="bg-white rounded-xl shadow-md p-6">
+          <h2 class="text-xl font-bold text-[#623c0d] mb-6 flex items-center gap-2">
+            <i class="fas fa-user-circle"></i> Customer Information
+          </h2>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <p class="text-sm text-gray-600 mb-1">First Name</p>
+              <p class="font-semibold">{{ order.first_name }}</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-600 mb-1">Last Name</p>
+              <p class="font-semibold">{{ order.last_name }}</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-600 mb-1">Email</p>
+              <p class="font-semibold">{{ order.email }}</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-600 mb-1">Phone</p>
+              <p class="font-semibold">{{ order.phone }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- DELIVERY INFORMATION -->
+        <div class="bg-white rounded-xl shadow-md p-6">
+          <h2 class="text-xl font-bold text-[#623c0d] mb-6 flex items-center gap-2">
+            <i class="fas fa-map-marker-alt"></i> Delivery Address
+          </h2>
+          <div class="space-y-4">
+            <div>
+              <p class="text-sm text-gray-600 mb-1">Address</p>
+              <p class="font-semibold">{{ order.address }}</p>
+            </div>
+            {% if order.apartment %}
+            <div>
+              <p class="text-sm text-gray-600 mb-1">Apartment/Suite</p>
+              <p class="font-semibold">{{ order.apartment }}</p>
+            </div>
+            {% endif %}
+            <div class="grid grid-cols-3 gap-4">
+              <div>
+                <p class="text-sm text-gray-600 mb-1">City</p>
+                <p class="font-semibold">{{ order.city }}</p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-600 mb-1">Country</p>
+                <p class="font-semibold">{{ order.country }}</p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-600 mb-1">Postal Code</p>
+                <p class="font-semibold">{{ order.postal_code or 'N/A' }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SPECIAL INSTRUCTIONS -->
+        {% if order.special_instructions %}
+        <div class="bg-white rounded-xl shadow-md p-6">
+          <h2 class="text-xl font-bold text-[#623c0d] mb-4 flex items-center gap-2">
+            <i class="fas fa-sticky-note"></i> Special Instructions & Customization
+          </h2>
+          <div class="p-4 bg-linear-to-r from-[#fff9f6] to-[#f5f1ed] rounded-lg border border-[#c9a24d] border-l-4">
+            <p class="text-[#333] whitespace-pre-wrap">{{ order.special_instructions }}</p>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- ORDER ITEMS -->
+        <div class="bg-white rounded-xl shadow-md p-6">
+          <h2 class="text-xl font-bold text-[#623c0d] mb-6 flex items-center gap-2">
+            <i class="fas fa-shopping-bag"></i> Order Items
+          </h2>
+          <div class="space-y-4">
+            {% for item in items %}
+            <div class="flex items-center gap-4 p-4 border border-gray-200 rounded-lg hover:shadow-md transition">
+              <div class="flex-1">
+                <p class="font-semibold text-[#333]">{{ item.product_name }}</p>
+                <p class="text-sm text-gray-600">Quantity: {{ item.quantity }}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-sm text-gray-600">Price</p>
+                <p class="font-bold text-[#c9a24d]">Rs {{ item.price|int }}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-sm text-gray-600">Subtotal</p>
+                <p class="font-bold text-[#623c0d]">Rs {{ (item.price * item.quantity)|int }}</p>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ORDER SUMMARY (RIGHT SIDE) -->
+      <div class="lg:col-span-1">
+        <div class="bg-white rounded-xl shadow-md p-6 sticky top-8">
+          <h2 class="text-xl font-bold text-[#623c0d] mb-6">Order Summary</h2>
+
+          <!-- Status Badge -->
+          <div class="mb-6 p-4 rounded-lg {% if order.status == 'Paid' %}bg-green-100 border border-green-300{% elif order.status == 'Pending' %}bg-yellow-100 border border-yellow-300{% else %}bg-red-100 border border-red-300{% endif %}">
+            <p class="text-sm text-gray-600 mb-1">Order Status</p>
+            <p class="font-bold {% if order.status == 'Paid' %}text-green-700{% elif order.status == 'Pending' %}text-yellow-700{% else %}text-red-700{% endif %}">{{ order.status }}</p>
+          </div>
+
+          <!-- Payment Information -->
+          <div class="mb-6 p-4 bg-linear-to-r from-[#f5f1ed] to-[#efe8e0] rounded-lg border border-[#c9a24d]">
+            <p class="text-sm text-gray-600 mb-1">Payment Method</p>
+            <p class="font-bold text-[#623c0d]">{{ order.payment_method }}</p>
+          </div>
+
+          <!-- Price Breakdown -->
+          <div class="space-y-3 mb-6 pb-6 border-b border-gray-300">
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-700">Subtotal</span>
+              <span class="font-semibold">Rs {{ (order.total - (order.shipping_charge or 0))|int }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-700">Shipping</span>
+              <span class="font-semibold text-[#c9a24d]">Rs {{ (order.shipping_charge or 0)|int }}</span>
+            </div>
+          </div>
+
+          <!-- Total -->
+          <div class="flex justify-between items-center">
+            <span class="text-lg font-bold text-[#333]">Total Amount</span>
+            <div class="text-right">
+              <p class="text-xs text-gray-500">PKR</p>
+              <p class="text-2xl font-bold text-[#c9a24d]">Rs {{ order.total|int }}</p>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="mt-6 space-y-2">
+            <button onclick="window.print()" class="w-full bg-[#623c0d] text-white font-semibold py-2 rounded-lg hover:bg-[#8b5a2b] transition flex items-center justify-center gap-2">
+              <i class="fas fa-print"></i> Print Invoice
+            </button>
+            <a href="{{ url_for('admin_dashboard') }}" class="w-full bg-gray-200 text-gray-700 font-semibold py-2 rounded-lg hover:bg-gray-300 transition flex items-center justify-center gap-2">
+              <i class="fas fa-arrow-left"></i> Back to Orders
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-gray-200 mt-12">
+    <div class="max-w-6xl mx-auto px-4 py-6 text-center text-sm text-gray-600">
+      © 2025 Craft360. All Rights Reserved.
+    </div>
+  </footer>
+
+</body>
+</html>

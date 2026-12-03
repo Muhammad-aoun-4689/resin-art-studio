@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ product.name }} - Product Details</title>
+  <!-- Local CSS -->
+  <link rel="stylesheet" href="/dist/output.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+</head>
+<body class="bg-[#fff9f6] font-[Poppins] text-[rgb(98,60,13)]">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="px-4 pt-4 space-y-2 max-w-3xl mx-auto">
+    {% for category, message in messages %}
+    <div class="rounded-lg px-4 py-3 text-sm font-semibold shadow-md {% if category == 'error' %}bg-red-100 text-red-700 border border-red-300{% elif category == 'success' %}bg-green-100 text-green-700 border border-green-300{% else %}bg-blue-100 text-blue-700 border border-blue-300{% endif %}">
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <!-- ANNOUNCEMENT BAR -->
+<div class="w-full text-center text-[11px] md:text-sm font-semibold">
+  <div class="bg-[#F4E1D2] text-[rgb(98,60,13)] py-2">
+    From Our Hearts to Your Home, Artistry Defined!
+  </div>
+  <div class="bg-[#ff8aa0] text-white py-2">
+    Normal processing time 15–18 days | Floral work delivery time 25–30 days
+  </div>
+</div>
+<!-- HEADER -->
+<header class="bg-[#F4E1D2]">
+  <div class="max-w-347.75 mx-auto px-4">
+    <div class="flex items-center justify-between h-25">
+      <img src="/static/assets/img/logo-custom-made-2-min.png" class="w-37.5 h-19.75" alt="Logo" />
+      <div class="md:hidden text-2xl hamburger"><i class="fas fa-bars"></i></div>
+      <nav class="hidden md:block flex-1">
+  <ul class="flex justify-around gap-2 items-center">
+    <li><a href="{{ url_for('index') }}" class="font-medium hover:underline transition px-4 py-2 rounded hover:bg-[#e8d5c5]">Home</a></li>
+    <li><a href="{{ url_for('index') }}#sec-6" class="font-medium hover:underline transition px-4 py-2 rounded hover:bg-[#e8d5c5]">About Us</a></li>
+    <li><a href="{{ url_for('products') }}" class="font-medium hover:underline transition px-4 py-2 rounded hover:bg-[#e8d5c5]">Products</a></li>
+    <li><a href="{{ url_for('index') }}#sec-7" class="font-medium hover:underline transition px-4 py-2 rounded hover:bg-[#e8d5c5]">Contact Us</a></li>
+    <li class="ml-4">
+      <a href="/cart" class="relative hover:underline transition p-2 hover:bg-[#e8d5c5] rounded-full">
+        <i class="fa fa-shopping-cart text-xl"></i>
+        <span class="cart-count absolute -top-1 -right-1 bg-[rgb(98,60,13)] text-white text-xs w-5 h-5 flex items-center justify-center rounded-full">0</span>
+      </a>
+    </li>
+  </ul>
+</nav>
+    </div>
+  </div>
+</header>
+
+<!-- PRODUCT DETAIL CONTAINER -->
+<div class="max-w-300 mx-auto py-12 px-4">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
+
+    <!-- IMAGE SECTION (sticky on desktop) -->
+    <div class="md:sticky md:top-24">
+      {% set main_img = product.image if product.image else 'assets/img/placeholder.png' %}
+      {% if main_img.startswith('/') %}{% set main_img = main_img[1:] %}{% endif %}
+      {% if main_img.startswith('static/') %}{% set main_img = main_img[7:] %}{% endif %}
+      {% if main_img.startswith('assets/') and not main_img.startswith('assets/img/') %}{% set main_img = 'uploads/' ~ main_img[7:] %}{% endif %}
+      <div class="rounded-3xl overflow-hidden shadow-md bg-white">
+        <img src="/static/{{ main_img }}" alt="{{ product.name }}" class="w-full h-full object-cover">
+      </div>
+    </div>
+
+    <!-- INFO SECTION / FORM -->
+    <div class="space-y-6">
+      <div>
+        <h1 class="text-[34px] leading-tight font-bold mb-2 font-['Gilda_Display'] text-[rgb(98,60,13)]">
+          {{ product.name }}
+        </h1>
+        <div class="text-[15px] tracking-wide text-[#777] uppercase">Handmade Resin Art</div>
+      </div>
+
+      <!-- PRICE SECTION -->
+      <div class="space-y-1">
+        <div class="text-[22px] font-semibold text-[rgb(98,60,13)]">Rs {{ product.price }} PKR</div>
+        {% if product.old_price %}
+        <div class="flex items-center gap-3 text-sm text-[#777]">
+          <span class="line-through">Rs {{ product.old_price }}</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[rgb(98,60,13)] text-white text-xs font-semibold">
+            {{ ((product.old_price - product.price) * 100 / product.old_price) | int }}% OFF
+          </span>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- QUANTITY -->
+      <div class="space-y-2">
+        <label class="block text-sm font-semibold text-[#555]">Quantity</label>
+        <div class="inline-flex items-center justify-between border border-[rgb(98,60,13)] rounded-full px-5 py-2 text-sm text-[rgb(98,60,13)] w-42.5">
+          <button type="button" class="px-2 select-none" onclick="updateDetailQuantity(-1)">−</button>
+          <span id="detailQuantity" class="px-4 font-semibold text-base">1</span>
+          <button type="button" class="px-2 select-none" onclick="updateDetailQuantity(1)">+</button>
+        </div>
+      </div>
+
+      <!-- NAME INPUT -->
+      <div class="space-y-2">
+        <label class="block text-sm font-semibold text-[#555]">Enter Your Name</label>
+        <input type="text" id="customerName" class="w-full border border-[#ddd] rounded-md px-4 py-3 text-sm focus:outline-none focus:border-[rgb(98,60,13)]"
+               placeholder="Type the name you want on this product">
+      </div>
+
+      <!-- ADDITIONAL DETAILS -->
+      <div class="space-y-2">
+        <label class="block text-sm font-semibold text-[#555]">Additional details (dates, colors, etc.)</label>
+        <textarea id="extraDetails" rows="3" class="w-full border border-[#ddd] rounded-md px-4 py-3 text-sm focus:outline-none focus:border-[rgb(98,60,13)]"
+                  placeholder="Share any customization details like dates, colors, text, etc."></textarea>
+      </div>
+
+      <!-- DESCRIPTION / INFO TEXT -->
+      <div class="space-y-3 text-sm text-[#555] leading-relaxed">
+        <p>{{ product.description }}</p>
+        <p class="whitespace-pre-line">{{ product.details }}</p>
+      </div>
+
+      <!-- NOTE -->
+      <div class="text-sm text-[#555]">
+        Chains and add-ons may be charged separately depending on your customization.
+      </div>
+
+      <!-- ACTION BUTTONS -->
+      <div class="space-y-3 pt-2">
+        <button onclick="addToCartNow({{ product.id }})"
+           class="w-full border border-[rgb(98,60,13)] text-[rgb(98,60,13)] bg-transparent py-3 rounded-full font-semibold text-[16px] hover:bg-[rgb(98,60,13)] hover:text-white transition flex items-center justify-center gap-2">
+          <i class="fas fa-shopping-cart"></i> Add to cart
+        </button>
+        <a href="{{ url_for('checkout') }}"
+           onclick="redirectToCheckout(event, {{ product.id }})"
+           class="w-full bg-[#ff8aa0] text-white py-3 rounded-full font-semibold text-[16px] hover:bg-[#ff6f8a] transition flex items-center justify-center gap-2">
+          <i class="fas fa-bolt"></i> Buy it now
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- YOU MAY ALSO LIKE SECTION -->
+{% if related_products %}
+<section class="bg-[#fff9f6] py-10">
+  <div class="max-w-300 mx-auto px-4">
+    <h2 class="text-2xl font-bold font-['Gilda_Display'] text-[rgb(98,60,13)] mb-6">You may also like</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {% for p in related_products %}
+      {% set img = p.image if p.image is defined else 'assets/img/placeholder.png' %}
+      {% if img.startswith('/') %}{% set img = img[1:] %}{% endif %}
+      {% if img.startswith('static/') %}{% set img = img[7:] %}{% endif %}
+      {% if img.startswith('assets/') and not img.startswith('assets/img/') %}{% set img = 'uploads/' ~ img[7:] %}{% endif %}
+      <a href="{{ url_for('product_detail', product_id=p.id) }}" class="block bg-[#F4E1D2] rounded-3xl overflow-hidden shadow-sm hover:shadow-lg transition">
+        <div class="h-55 overflow-hidden">
+          <img src="/static/{{ img }}" alt="{{ p.name }}" class="w-full h-full object-cover">
+        </div>
+        <div class="p-4 space-y-1">
+          <div class="text-sm font-semibold text-[rgb(98,60,13)] leading-snug line-clamp-2">{{ p.name }}</div>
+          <div class="text-sm text-[#666]">Rs {{ p.price }} PKR</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- FOOTER -->
+<footer class="bg-[#6b3f0b] py-6">
+  <div class="max-w-347.75 mx-auto px-4">
+    <div class="bg-[#fff9f4] rounded-[40px] px-6 md:px-16 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 text-[#6b3f0b]">
+        <div class="text-center md:text-left space-y-4">
+          <h3 class="font-['Gilda_Display'] text-xl">Craft360</h3>
+          <p class="text-sm leading-relaxed max-w-md mx-auto md:mx-0">specializing in unique and beautiful gifts for couples, including rings, bracelets, and custom pieces. Each item is crafted with care, blending creativity and quality to make timeless keepsakes.</p>
+        </div>
+        <div class="text-center space-y-4">
+          <h4 class="font-['Gilda_Display'] text-lg">Contact Us</h4>
+          <p class="text-sm">Email: support@example.com</p>
+          <p class="text-sm">Phone: +123 456 7890</p>
+        </div>
+        <div class="text-center md:text-right space-y-4">
+          <h4 class="font-['Gilda_Display'] text-lg">Follow Us</h4>
+          <div class="flex justify-center md:justify-end gap-5 text-xl">
+            <a href="#" class="relative inline-block hover:scale-110 transition"><i class="fab fa-facebook"></i></a>
+            <a href="#" class="relative inline-block hover:scale-110 transition"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="relative inline-block hover:scale-110 transition"><i class="fab fa-linkedin"></i></a>
+            <a href="https://wa.me/923001234567" target="_blank" class="relative inline-block hover:scale-110 transition text-green-600"><i class="fab fa-whatsapp"></i></a>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4 pt-3 border-t border-[#6b3f0b]/10 text-center text-[11px] md:text-xs text-[#6b3f0b]/80">
+        © 2025 Craft360. All Rights Reserved.
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const hamburger = document.querySelector('.hamburger');
+  const navMenu = document.querySelector('.nav-menu');
+  if (hamburger && navMenu) hamburger.addEventListener('click', () => navMenu.classList.toggle('active'));
+
+  updateCartCount();
+});
+
+function updateCartCount() {
+  fetch('/get-cart-count').then(res => res.json()).then(data => {
+    const cartCountEl = document.querySelector('.cart-count');
+    if (cartCountEl) cartCountEl.textContent = data.count;
+  });
+}
+
+function updateDetailQuantity(change) {
+  const qtyEl = document.getElementById('detailQuantity');
+  let current = parseInt(qtyEl.textContent || '1', 10);
+  current += change;
+  if (current < 1) current = 1;
+  qtyEl.textContent = current;
+}
+
+function getSelectedQuantity() {
+  const qtyEl = document.getElementById('detailQuantity');
+  return parseInt(qtyEl.textContent || '1', 10) || 1;
+}
+
+function addToCartNow(productId) {
+  const qty = getSelectedQuantity();
+  fetch(`/add-to-cart/${productId}?qty=${qty}&json=1`)
+    .then(res => {
+      updateCartCount();
+      showToast('✓ Added to cart!', 'success');
+    })
+    .catch(err => {
+      console.error('Error adding to cart:', err);
+      showToast('Failed to add to cart', 'error');
+    });
+}
+
+function showToast(message, type = 'success') {
+  // Create toast element
+  const toast = document.createElement('div');
+  toast.textContent = message;
+  toast.className = `fixed bottom-6 right-6 px-6 py-3 rounded-lg font-semibold text-white z-50 animate-slideIn ${
+    type === 'success' ? 'bg-green-500' : 'bg-red-500'
+  }`;
+  
+  document.body.appendChild(toast);
+  
+  // Remove after 3 seconds
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(20px)';
+    toast.style.transition = 'all 0.3s ease';
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+function redirectToCheckout(e, productId) {
+  // Prevent default link navigation until the item is actually in the cart
+  e.preventDefault();
+  const qty = getSelectedQuantity();
+  fetch(`/add-to-cart/${productId}?qty=${qty}&json=1`)
+    .finally(() => {
+      window.location.href = '/checkout';
+    });
+}
+</script>
+
+</body>
+</html>

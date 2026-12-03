@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resin Studio - Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
+        
+        :root {
+            --primary-dark: #0d1126;
+            --primary-amber: #c9a24d;
+            --primary-brown: #623c0d;
+            --light-bg: #f8fafc;
+            --card-bg: rgba(13, 17, 38, 0.8);
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0d1126 0%, #1a1f3a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+        
+        /* Glass Effect */
+        .glass-card {
+            background: rgba(13, 17, 38, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(201, 162, 77, 0.2);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .glass-card:hover {
+            border-color: rgba(201, 162, 77, 0.4);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        /* Stats Card */
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-brown), var(--primary-amber));
+            border-radius: 0 0 16px 16px;
+        }
+        
+        /* Progress Bar */
+        .progress-bar {
+            position: relative;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            position: absolute;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-brown), var(--primary-amber));
+            border-radius: 3px;
+            transition: width 1s ease-in-out;
+        }
+        
+        /* Table Styles */
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        .data-table th {
+            background: rgba(13, 17, 38, 0.6);
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary-amber);
+            border-bottom: 2px solid rgba(201, 162, 77, 0.3);
+        }
+        
+        .data-table td {
+            padding: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .data-table tr:hover {
+            background: rgba(201, 162, 77, 0.05);
+        }
+        
+        /* Button Styles */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-brown), var(--primary-amber));
+            color: white;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(201, 162, 77, 0.3);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: var(--primary-amber);
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            border: 1px solid var(--primary-amber);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline:hover {
+            background: rgba(201, 162, 77, 0.1);
+        }
+        
+        /* Chip Styles */
+        .chip {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .chip-success {
+            background: rgba(34, 197, 94, 0.15);
+            color: #22c55e;
+        }
+        
+        .chip-warning {
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+        }
+        
+        .chip-pending {
+            background: rgba(99, 102, 241, 0.15);
+            color: #6366f1;
+        }
+        
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(13, 17, 38, 0.3);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-amber);
+            border-radius: 4px;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .glass-card {
+                margin: 0 10px;
+            }
+            
+            .data-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="px-4 pt-4 space-y-2 max-w-3xl mx-auto">
+  {% for category, message in messages %}
+  <div class="rounded-lg px-4 py-3 text-sm font-semibold shadow-md {% if category == 'error' %}bg-red-100 text-red-700 border border-red-300{% elif category == 'success' %}bg-green-100 text-green-700 border border-green-300{% else %}bg-blue-100 text-blue-700 border border-blue-300{% endif %}">
+    {{ message }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<!-- Navigation -->
+<nav class="sticky top-0 z-50 bg-[#0d1126]/90 backdrop-blur-md border-b border-[#c9a24d]/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#623c0d] to-[#c9a24d] flex items-center justify-center">
+                    <i class="fas fa-palette text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold font-['Poppins']">Resin Studio</h1>
+                    <p class="text-xs text-[#c9a24d]">Admin Dashboard</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <div class="hidden md:flex items-center space-x-4">
+                    <div class="text-right">
+                        <p class="text-sm text-gray-300">Welcome back,</p>
+                        <p class="font-semibold">{{ session.get('admin_username', 'Admin') }}</p>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#623c0d] to-[#c9a24d] flex items-center justify-center text-white">
+                        <span class="font-semibold text-sm">{{ session.get('admin_username', 'A')[0] }}</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button class="btn-outline text-sm" onclick="window.location.href='{{ url_for('admin_change_password') }}'">
+                        <i class="fas fa-cog mr-2"></i>Settings
+                    </button>
+                    <button class="btn-primary text-sm" onclick="window.location.href='{{ url_for('admin_logout') }}'">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- Dashboard Header -->
+    <div class="mb-8 animate-fade-in">
+        <h2 class="text-3xl font-bold font-['Poppins'] mb-2">Dashboard Overview</h2>
+        <p class="text-gray-300">Monitor your resin art business performance</p>
+    </div>
+    
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Revenue Card -->
+        <div class="glass-card stat-card p-6">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <p class="text-sm text-gray-300 uppercase tracking-wider">Total Revenue</p>
+                    <p class="text-3xl font-bold mt-2" id="totalRevenue">Rs {{ "{:,.0f}".format(total_revenue) }}</p>
+                </div>
+                <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-[#623c0d]/20 to-[#c9a24d]/20 flex items-center justify-center">
+                    <i class="fas fa-rupee-sign text-[#c9a24d] text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4">
+                <div class="flex justify-between text-sm mb-1">
+                    <span class="text-gray-300">Monthly Target</span>
+                    <span class="font-semibold">65%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 65%"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Orders Card -->
+        <div class="glass-card stat-card p-6">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <p class="text-sm text-gray-300 uppercase tracking-wider">Total Orders</p>
+                    <p class="text-3xl font-bold mt-2" id="totalOrders">{{ total_orders }}</p>
+                </div>
+                <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-[#623c0d]/20 to-[#c9a24d]/20 flex items-center justify-center">
+                    <i class="fas fa-shopping-bag text-[#c9a24d] text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4">
+                <div class="flex justify-between text-sm mb-1">
+                    <span class="text-gray-300">Growth</span>
+                    <span class="text-green-400 font-semibold">+12%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 75%"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Items Sold Card -->
+        <div class="glass-card stat-card p-6">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <p class="text-sm text-gray-300 uppercase tracking-wider">Items Sold</p>
+                    <p class="text-3xl font-bold mt-2" id="totalItems">{{ total_items_sold }}</p>
+                </div>
+                <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-[#623c0d]/20 to-[#c9a24d]/20 flex items-center justify-center">
+                    <i class="fas fa-box text-[#c9a24d] text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4">
+                <div class="flex justify-between text-sm mb-1">
+                    <span class="text-gray-300">This Month</span>
+                    <span class="font-semibold">124 items</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 85%"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Low Stock Card -->
+        <div class="glass-card stat-card p-6">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <p class="text-sm text-gray-300 uppercase tracking-wider">Low Stock</p>
+                    <p class="text-3xl font-bold mt-2 text-orange-400" id="lowStockCount">{{ low_stock_products|length }}</p>
+                </div>
+                <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-orange-500/20 to-orange-600/20 flex items-center justify-center">
+                    <i class="fas fa-exclamation-triangle text-orange-400 text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4">
+                <div class="flex justify-between text-sm mb-1">
+                    <span class="text-gray-300">Require Attention</span>
+                    <span class="font-semibold text-orange-400">Action Needed</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 40%; background: linear-gradient(90deg, #f97316, #ea580c);"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <!-- Orders Chart -->
+        <div class="glass-card p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-semibold">Order Trends</h3>
+                <select class="bg-[#0d1126] border border-[#c9a24d]/30 rounded-lg px-3 py-1 text-sm focus:outline-none focus:border-[#c9a24d]">
+                    <option>Last 30 Days</option>
+                    <option>Last 90 Days</option>
+                    <option>This Year</option>
+                </select>
+            </div>
+            <canvas id="ordersChart" height="250"></canvas>
+        </div>
+        
+        <!-- Revenue Chart -->
+        <div class="glass-card p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-semibold">Revenue Overview</h3>
+                <select class="bg-[#0d1126] border border-[#c9a24d]/30 rounded-lg px-3 py-1 text-sm focus:outline-none focus:border-[#c9a24d]">
+                    <option>Monthly</option>
+                    <option>Quarterly</option>
+                    <option>Yearly</option>
+                </select>
+            </div>
+            <canvas id="revenueChart" height="250"></canvas>
+        </div>
+    </div>
+    
+    <!-- Recent Orders & Low Stock -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Recent Orders -->
+        <div class="glass-card lg:col-span-2">
+            <div class="p-6 border-b border-[#c9a24d]/20">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-lg font-semibold">Recent Orders</h3>
+                    <button class="text-[#c9a24d] hover:text-white text-sm font-semibold" onclick="viewAllOrders()">
+                        View All <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody">
+                        <!-- Orders will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+            {% if orders|length == 0 %}
+            <div class="p-12 text-center">
+                <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-br from-[#623c0d]/20 to-[#c9a24d]/20 flex items-center justify-center">
+                    <i class="fas fa-shopping-bag text-[#c9a24d] text-2xl"></i>
+                </div>
+                <h4 class="text-lg font-semibold mb-2">No Orders Yet</h4>
+                <p class="text-gray-400 mb-4">Start selling your resin art creations</p>
+                <button class="btn-primary" onclick="window.location.href='{{ url_for('admin_add_product') }}'">
+                    <i class="fas fa-plus mr-2"></i>Add Products
+                </button>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Low Stock & Quick Actions -->
+        <div class="space-y-6">
+            <!-- Low Stock Alert -->
+            <div class="glass-card p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold flex items-center">
+                        <i class="fas fa-exclamation-circle text-orange-400 mr-2"></i>
+                        Low Stock
+                    </h3>
+                    <span class="chip chip-warning" id="lowStockBadge">{{ low_stock_products|length }} Items</span>
+                </div>
+                <div id="lowStockList" class="space-y-3">
+                    <!-- Low stock items will be populated here -->
+                </div>
+                <button class="w-full mt-4 btn-outline" onclick="restockProducts()">
+                    <i class="fas fa-sync-alt mr-2"></i>Manage Inventory
+                </button>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div class="glass-card p-6">
+                <h3 class="text-lg font-semibold mb-4">Quick Stats</h3>
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-300">Avg. Order Value</span>
+                        <span class="font-semibold" id="avgOrderValue">Rs {{ "{:,.0f}".format(avg_order_value) }}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-300">Conversion Rate</span>
+                        <span class="font-semibold text-green-400">3.2%</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-300">Customer Satisfaction</span>
+                        <span class="font-semibold">4.8/5</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="glass-card p-6">
+                <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <button class="p-3 bg-[#623c0d]/20 hover:bg-[#623c0d]/30 rounded-lg transition flex flex-col items-center justify-center" onclick="window.location.href='{{ url_for('admin_add_product') }}'">
+                        <i class="fas fa-plus text-[#c9a24d] text-xl mb-2"></i>
+                        <span class="text-sm font-medium">Add Product</span>
+                    </button>
+                    <button class="p-3 bg-[#623c0d]/20 hover:bg-[#623c0d]/30 rounded-lg transition flex flex-col items-center justify-center" onclick="viewAnalytics()">
+                        <i class="fas fa-chart-bar text-[#c9a24d] text-xl mb-2"></i>
+                        <span class="text-sm font-medium">Analytics</span>
+                    </button>
+                    <button class="p-3 bg-[#623c0d]/20 hover:bg-[#623c0d]/30 rounded-lg transition flex flex-col items-center justify-center" onclick="manageCustomers()">
+                        <i class="fas fa-users text-[#c9a24d] text-xl mb-2"></i>
+                        <span class="text-sm font-medium">Customers</span>
+                    </button>
+                    <button class="p-3 bg-[#623c0d]/20 hover:bg-[#623c0d]/30 rounded-lg transition flex flex-col items-center justify-center" onclick="generateReport()">
+                        <i class="fas fa-file-alt text-[#c9a24d] text-xl mb-2"></i>
+                        <span class="text-sm font-medium">Reports</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div id="data-container" class="hidden"
+     data-orders='{{ orders|tojson }}'
+     data-low-stock='{{ low_stock_data|tojson }}'
+     data-orders-by-month='{{ orders_by_month|tojson }}'
+     data-revenue-by-month='{{ revenue_by_month|tojson }}'></div>
+
+<!-- Footer -->
+<footer class="mt-12 py-6 border-t border-[#c9a24d]/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row justify-between items-center">
+            <div class="flex items-center mb-4 md:mb-0">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#623c0d] to-[#c9a24d] flex items-center justify-center mr-3">
+                    <i class="fas fa-palette text-white text-sm"></i>
+                </div>
+                <div>
+                    <p class="font-semibold">Resin Studio</p>
+                    <p class="text-sm text-gray-400">Admin Dashboard v1.0</p>
+                </div>
+            </div>
+            <div class="text-gray-400 text-sm">
+                © 2024 Resin Studio. All rights reserved.
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Script -->
+<script>
+// Initialize data (rendered server-side into the hidden #data-container element)
+const dataContainer = document.getElementById('data-container');
+const ordersData = JSON.parse(dataContainer.dataset.orders || '[]');
+const lowStockData = JSON.parse(dataContainer.dataset.lowStock || '[]');
+const ordersByMonth = JSON.parse(dataContainer.dataset.ordersByMonth || '[]');
+const revenueByMonth = JSON.parse(dataContainer.dataset.revenueByMonth || '[]');
+
+// Populate orders table
+function populateOrdersTable() {
+    const tbody = document.getElementById('ordersTableBody');
+    tbody.innerHTML = '';
+    
+    // Get recent orders (last 5)
+    const recentOrders = ordersData.slice(0, 5);
+    
+    if (recentOrders.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="5" class="text-center py-8">
+                    <div class="text-gray-400">
+                        <i class="fas fa-shopping-bag text-3xl mb-3"></i>
+                        <p>No orders yet</p>
+                    </div>
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    recentOrders.forEach(order => {
+        const date = new Date(order.created_at || Date.now());
+        const formattedDate = date.toLocaleDateString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+        });
+
+        const statusClass = order.status === 'Paid' || order.status === 'Completed' ? 'chip-success' : 'chip-warning';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="font-mono text-sm">${order.order_id || 'N/A'}</td>
+            <td>${order.customer_name || 'Customer'}</td>
+            <td class="font-semibold">Rs ${order.total || 0}</td>
+            <td><span class="chip ${statusClass}">${order.status || 'Pending'}</span></td>
+            <td class="text-gray-300">${formattedDate}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+// Populate low stock list
+function populateLowStockList() {
+    const container = document.getElementById('lowStockList');
+    container.innerHTML = '';
+    
+    if (lowStockData.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-4">
+                <i class="fas fa-check-circle text-green-400 text-2xl mb-2"></i>
+                <p class="text-gray-300">All products are in stock</p>
+            </div>
+        `;
+        return;
+    }
+    
+    lowStockData.forEach(product => {
+        const div = document.createElement('div');
+        div.className = 'flex justify-between items-center p-3 bg-white/5 rounded-lg';
+        div.innerHTML = `
+            <div>
+                <p class="font-medium">${product.name || 'Product'}</p>
+                <p class="text-sm text-gray-400">Stock: ${product.stock || 0}</p>
+            </div>
+            <span class="chip chip-warning">Low</span>
+        `;
+        container.appendChild(div);
+    });
+}
+
+// Initialize charts
+function initializeCharts() {
+    // Orders Chart
+    const ordersCtx = document.getElementById('ordersChart').getContext('2d');
+    const ordersChart = new Chart(ordersCtx, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            datasets: [{
+                label: 'Orders',
+                data: ordersByMonth,
+                borderColor: '#c9a24d',
+                backgroundColor: 'rgba(201, 162, 77, 0.1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#fff',
+                pointBorderColor: '#c9a24d',
+                pointBorderWidth: 2,
+                pointRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                    ticks: { color: '#94a3b8' }
+                },
+                x: {
+                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                    ticks: { color: '#94a3b8' }
+                }
+            }
+        }
+    });
+    
+    // Revenue Chart
+    const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+    const revenueChart = new Chart(revenueCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            datasets: [{
+                label: 'Revenue',
+                data: revenueByMonth,
+                backgroundColor: 'rgba(201, 162, 77, 0.8)',
+                borderColor: '#c9a24d',
+                borderWidth: 1,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                    ticks: {
+                        color: '#94a3b8',
+                        callback: function(value) {
+                            return 'Rs ' + value;
+                        }
+                    }
+                },
+                x: {
+                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                    ticks: { color: '#94a3b8' }
+                }
+            }
+        }
+    });
+}
+
+// Action functions
+function viewAllOrders() {
+    alert('Redirecting to all orders page...');
+    // In real app: window.location.href = '/admin/orders';
+}
+
+function restockProducts() {
+    alert('Opening inventory management...');
+    // In real app: window.location.href = '/admin/inventory';
+}
+
+function viewAnalytics() {
+    alert('Opening analytics dashboard...');
+    // In real app: window.location.href = '/admin/analytics';
+}
+
+function manageCustomers() {
+    alert('Opening customer management...');
+    // In real app: window.location.href = '/admin/customers';
+}
+
+function generateReport() {
+    alert('Generating report...');
+    // In real app: Generate and download report
+}
+
+// Initialize everything when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    populateOrdersTable();
+    populateLowStockList();
+    initializeCharts();
+
+    // Add hover effects
+    const cards = document.querySelectorAll('.glass-card');
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', () => {
+            card.style.transform = 'translateY(-4px)';
+        });
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = 'translateY(0)';
+        });
+    });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Successful</title>
+  <link rel="stylesheet" href="/dist/output.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body class="bg-white font-[Poppins] text-[rgb(98,60,13)]">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="px-4 pt-4 space-y-2 max-w-3xl mx-auto">
+    {% for category, message in messages %}
+    <div class="rounded-lg px-4 py-3 text-sm font-semibold shadow-md {% if category == 'error' %}bg-red-100 text-red-700 border border-red-300{% elif category == 'success' %}bg-green-100 text-green-700 border border-green-300{% else %}bg-blue-100 text-blue-700 border border-blue-300{% endif %}">
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+<!-- ANNOUNCEMENT BAR -->
+<div class="w-full text-center text-[11px] md:text-sm font-semibold">
+  <div class="bg-[#F4E1D2] text-[rgb(98,60,13)] py-2">
+    From Our Hearts to Your Home, Artistry Defined!
+  </div>
+  <div class="bg-[#ff8aa0] text-white py-2">
+    Normal processing time 15–18 days | Floral work delivery time 25–30 days
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="bg-[#F4E1D2]">
+  <div class="max-w-347.75 mx-auto px-4">
+    <div class="flex items-center justify-between h-25">
+      <img src="/static/assets/img/logo-custom-made-2-min.png" class="w-37.5 h-19.75" alt="Logo" />
+      <div class="md:hidden text-2xl hamburger"><i class="fas fa-bars"></i></div>
+      <nav class="hidden md:block flex-1">
+  <ul class="flex justify-around gap-2 items-center">
+    <li><a href="{{ url_for('index') }}" class="font-medium hover:underline transition px-4 py-2 rounded hover:bg-[#e8d5c5]">Home</a></li>
+    <li><a href="{{ url_for('index') }}#sec-6" class="font-medium hover:underline transition px-4 py-2 rounded hover:bg-[#e8d5c5]">About U</a></li>
+    <li><a href="{{ url_for('products') }}" class="font-medium hover:underline transition px-4 py-2 rounded hover:bg-[#e8d5c5]">Products</a></li>
+    <li><a href="{{ url_for('index') }}#sec-7" class="font-medium hover:underline transition px-4 py-2 rounded hover:bg-[#e8d5c5]">Contact Us</a></li>
+    <li class="ml-4">
+      <a href="/cart" class="relative hover:underline transition p-2 hover:bg-[#e8d5c5] rounded-full">
+        <i class="fa fa-shopping-cart text-xl"></i>
+        <span class="cart-count absolute -top-1 -right-1 bg-[rgb(98,60,13)] text-white text-xs w-5 h-5 flex items-center justify-center rounded-full">0</span>
+      </a>
+    </li>
+  </ul>
+</nav>
+    </div>
+  </div>
+</header>
+
+<!-- SUCCESS CONTAINER -->
+<div class="max-w-175 mx-auto my-12 p-10 bg-white rounded-lg shadow-lg">
+  <div class="text-center">
+    <div class="text-[80px] mb-5 animate-[scaleIn_0.5s_ease-in-out]">✓</div>
+    <h2 class="text-[28px] text-[#4CAF50] mb-5">Payment Successful!</h2>
+    <p class="text-[16px] text-[#666] leading-relaxed mb-8">Thank you for your purchase. Your order has been confirmed.</p>
+  </div>
+
+  <!-- ORDER INFORMATION -->
+  <div class="bg-[#f9f9f9] p-5 rounded-md mb-5">
+    <h3 class="font-bold text-[16px] text-[#333] border-b-2 border-[rgb(98,60,13)] pb-2 mb-4">Order Information</h3>
+    <div class="flex justify-between py-2 border-b border-[#e0e0e0] text-[14px]"><span class="font-bold text-[#333]">Order Status:</span> <span class="text-[#4CAF50] font-bold">Confirmed</span></div>
+    <div class="flex justify-between py-2 border-b border-[#e0e0e0] text-[14px]"><span class="font-bold text-[#333]">Order Number:</span> <span id="orderNumber" class="text-[#666]">-</span></div>
+    <div class="flex justify-between py-2 border-b border-[#e0e0e0] text-[14px]"><span class="font-bold text-[#333]">Transaction ID:</span> <span id="transactionId" class="text-[#666]">-</span></div>
+    <div class="flex justify-between py-2 border-b border-[#e0e0e0] text-[14px]"><span class="font-bold text-[#333]">Payment Method:</span> <span id="paymentMethod" class="text-[#666]">-</span></div>
+    <div class="flex justify-between py-2 border-b border-[#e0e0e0] text-[14px]"><span class="font-bold text-[#333]">Order Time:</span> <span id="orderTime" class="text-[#666]">-</span></div>
+    <div class="flex justify-between py-2 text-[14px]"><span class="font-bold text-[#333]">Estimated Delivery:</span> <span class="text-[#666]">5-7 Business Days</span></div>
+  </div>
+
+  <!-- DELIVERY DETAILS -->
+  <div class="bg-[#f9f9f9] p-5 rounded-md mb-5">
+    <h3 class="font-bold text-[16px] text-[#333] border-b-2 border-[rgb(98,60,13)] pb-2 mb-4">Delivery Details</h3>
+    <div class="flex justify-between py-2 border-b border-[#e0e0e0] text-[14px]"><span class="font-bold text-[#333]">Customer Name:</span> <span id="custName" class="text-[#666]">-</span></div>
+    <div class="flex justify-between py-2 border-b border-[#e0e0e0] text-[14px]"><span class="font-bold text-[#333]">Phone:</span> <span id="custPhone" class="text-[#666]">-</span></div>
+    <div class="flex justify-between py-2 text-[14px]"><span class="font-bold text-[#333]">City:</span> <span id="custCity" class="text-[#666]">-</span></div>
+  </div>
+
+  <!-- ORDER ITEMS -->
+  <div class="bg-[#f9f9f9] p-5 rounded-md mb-5">
+    <h3 class="font-bold text-[16px] text-[#333] border-b-2 border-[rgb(98,60,13)] pb-2 mb-4">Order Items</h3>
+    <div id="itemsList" class="bg-white p-4 rounded-md">
+      <div class="flex justify-between py-2 border-b border-[#e0e0e0] text-[14px]"><span class="font-medium">No items</span></div>
+    </div>
+  </div>
+
+  <!-- PAYMENT SUMMARY -->
+  <div class="bg-[#f9f9f9] p-5 rounded-md mb-5">
+    <h3 class="font-bold text-[16px] text-[#333] border-b-2 border-[rgb(98,60,13)] pb-2 mb-4">Payment Summary</h3>
+    <div class="flex justify-between py-2 text-[14px]"><span class="font-bold text-[#333]">Subtotal:</span> <span class="text-[#666]">Rs <span id="summarySubtotal">0</span></span></div>
+    <div class="flex justify-between py-2 text-[14px]"><span class="font-bold text-[#333]">Delivery Charge:</span> <span class="text-[#666]">Rs <span id="summaryDelivery">0</span></span></div>
+    <div class="flex justify-between py-2 mt-2 border-t-2 border-[rgb(98,60,13)] font-bold text-[16px]"><span>Total Paid:</span> <span class="text-[#4CAF50]">Rs <span id="summaryTotal">0</span></span></div>
+  </div>
+
+  <p class="bg-[#e8f5e9] text-[#2e7d32] p-4 rounded-md mb-5">📧 A confirmation email has been sent to your email address with complete order details and tracking information.</p>
+
+  <!-- ACTION BUTTONS -->
+  <div class="flex flex-wrap justify-center gap-4">
+    <a href="/products" class="bg-[rgb(98,60,13)] text-white px-6 py-3 rounded-md text-[16px] font-bold hover:bg-[#5c3a0b] transition">Continue Shopping</a>
+    <a href="/" class="bg-[#999] text-white px-6 py-3 rounded-md text-[16px] font-bold hover:bg-[#777] transition">Back to Home</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="bg-[#6b3f0b] py-6">
+  <div class="max-w-347.75 mx-auto px-4">
+    <div class="bg-[#fff9f4] rounded-[40px] px-6 md:px-16 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 text-[#6b3f0b]">
+        <div class="text-center md:text-left space-y-4">
+          <h3 class="font-['Gilda_Display'] text-xl">Craft360</h3>
+          <p class="text-sm leading-relaxed max-w-md mx-auto md:mx-0">specializing in unique and beautiful gifts for couples, including rings, bracelets, and custom pieces. Each item is crafted with care, blending creativity and quality to make timeless keepsakes.</p>
+        </div>
+        <div class="text-center space-y-4">
+          <h4 class="font-['Gilda_Display'] text-lg">Contact Us</h4>
+          <p class="text-sm">Email: support@example.com</p>
+          <p class="text-sm">Phone: +123 456 7890</p>
+        </div>
+        <div class="text-center md:text-right space-y-4">
+          <h4 class="font-['Gilda_Display'] text-lg">Follow Us</h4>
+          <div class="flex justify-center md:justify-end gap-5 text-xl">
+            <a href="#" class="relative inline-block hover:scale-110 transition"><i class="fab fa-facebook"></i></a>
+            <a href="#" class="relative inline-block hover:scale-110 transition"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="relative inline-block hover:scale-110 transition"><i class="fab fa-linkedin"></i></a>
+            <a href="https://wa.me/923001234567" target="_blank" class="relative inline-block hover:scale-110 transition text-green-600"><i class="fab fa-whatsapp"></i></a>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4 pt-3 border-t border-[#6b3f0b]/10 text-center text-[11px] md:text-xs text-[#6b3f0b]/80">
+        © 2025 Craft360. All Rights Reserved.
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const orderInfo = JSON.parse(localStorage.getItem('payment_info') || '{}');
+const orderDataObj = JSON.parse(localStorage.getItem('order_items') || '{}');
+document.getElementById('orderNumber').textContent = 'ORD-' + Math.random().toString(36).substring(2, 11).toUpperCase();
+document.getElementById('transactionId').textContent = orderInfo.transaction_id || '-';
+document.getElementById('paymentMethod').textContent = orderInfo.payment_method || '-';
+document.getElementById('orderTime').textContent = orderInfo.order_timestamp || new Date().toLocaleString();
+document.getElementById('custName').textContent = orderInfo.customer_name || '-';
+document.getElementById('custPhone').textContent = orderInfo.customer_phone || '-';
+document.getElementById('custCity').textContent = orderInfo.city || '-';
+document.getElementById('summarySubtotal').textContent = orderInfo.subtotal || '0';
+document.getElementById('summaryDelivery').textContent = orderInfo.delivery_charge || '0';
+document.getElementById('summaryTotal').textContent = orderInfo.amount || '0';
+const items = orderDataObj.items || [];
+if (items.length > 0) {
+  const itemsList = document.getElementById('itemsList');
+  itemsList.innerHTML = '';
+  items.forEach(item => {
+    const itemEl = document.createElement('div');
+    itemEl.className = 'flex justify-between py-2 border-b border-[#e0e0e0] text-[14px]';
+    itemEl.innerHTML = `<span class="font-medium">${item.product_name} (x${item.quantity})</span><span class="text-[rgb(98,60,13)] font-bold">Rs ${item.price * item.quantity}</span>`;
+    itemsList.appendChild(itemEl);
+  });
+}
+</script>
+
+</body>
+</html>
